@@ -1,0 +1,5 @@
+package es.tuxy.web.controller;
+
+public class Wilcom {
+
+}

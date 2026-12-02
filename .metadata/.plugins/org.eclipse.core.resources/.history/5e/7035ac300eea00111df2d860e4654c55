@@ -1,0 +1,61 @@
+package es.tuxy.web.service;
+
+import java.io.IOException;
+
+import org.embroideryio.embroideryio.EmbPattern;
+import org.embroideryio.embroideryio.EmbroideryIO;
+import org.springframework.stereotype.Service;
+
+import es.tuxy.web.dst.DstParser;
+import lombok.extern.java.Log;
+
+@Service
+@Log
+public class WilcomService {
+	public void testing() throws IOException {
+		//EmbPattern patron = EmbroideryIO.read("E:\\OneDrive\\bordados\\PERSONALIZADOS\\BME\\bme9.DST");
+		/*EmbPattern patron = EmbroideryIO.read("E:\\OneDrive\\bordados\\Religioso\\Grupo Mision\\Grupo Mision2.DST");
+        System.out.println("Nombres: " + patron.getMetadata("name"));
+        
+        System.out.println("Nombres: " + patron.getAuthor());
+        System.out.println("Nombres: " + patron.getFilename());
+        System.out.println("Nombres: " + patron.getMaxX());
+        System.out.println("Nombres: " + patron.getHeight());
+        System.out.println("Nombres: " + patron.getWidth());
+        System.out.println("Nombres: " + patron.getComments());
+        System.out.println("Nombres: " + patron.getCategory());
+        System.out.println("Nombres: " + patron.toString());
+		patron.st
+		System.out.println("Nombre: " + patron.getMetadata().getOrDefault("LA", "N/A"));
+        System.out.printf("Dimensiones: %.2f mm x %.2f mm%n", patron.getWidth(), patron.getHeight());
+        System.out.println("Puntadas reales: " + patron.to);
+        System.out.println("Saltos: " + patron.totalSaltos);
+        System.out.println("Hilos distintos: " + (patron.totalCambiosColor + 1));
+
+        // Inspeccionar las primeras 5 instrucciones
+        System.out.println("\nPrimeras instrucciones:");
+        diseno.getInstrucciones().stream()
+              .limit(5)
+              .forEach(System.out::println);*/
+		
+		 try {
+	            DstParser.DisenoDst diseno = DstParser.parsear("logo_empresa.dst");
+
+	            System.out.println("Nombre: " + diseno.getMetadatos().getOrDefault("LA", "N/A"));
+	            System.out.printf("Dimensiones: %.2f mm x %.2f mm%n", diseno.getAnchoMm(), diseno.getAltoMm());
+	            System.out.println("Puntadas reales: " + diseno.totalPuntadasReales);
+	            System.out.println("Saltos: " + diseno.totalSaltos);
+	            System.out.println("Hilos distintos: " + (diseno.totalCambiosColor + 1));
+
+	            // Inspeccionar las primeras 5 instrucciones
+	            System.out.println("\nPrimeras instrucciones:");
+	            diseno.getInstrucciones().stream()
+	                  .limit(5)
+	                  .forEach(System.out::println);
+
+	        } catch (Exception e) {
+	            System.err.println("Error al procesar el archivo .dst: " + e.getMessage());
+	        }
+	    }
+	
+}

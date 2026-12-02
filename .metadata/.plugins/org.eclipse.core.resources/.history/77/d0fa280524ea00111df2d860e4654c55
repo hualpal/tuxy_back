@@ -1,0 +1,141 @@
+package es.tuxy.web.dst;
+
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
+
+public class DstAnalyzer {
+
+    public static class DstResumen {
+        public String nombre;
+        public int registrosCabecera; // ST en cabecera
+        public int puntadasReales;    // Solo penetraciones de aguja
+        public int saltos;            // Movimientos sin coser (Jumps)
+        public int cambiosColor;      // Paradas de color
+        public double anchoMm;
+        public double altoMm;
+    }
+
+    public static DstResumen analizarArchivo(String rutaArchivo) throws IOException {
+        DstResumen resumen = new DstResumen();
+
+        try (FileInputStream fis = new FileInputStream(rutaArchivo)) {
+            // 1. Leer la cabecera de 512 bytes
+        	byte[] headerBytes = fis.readNBytes(512);
+            if (fis.read(headerBytes) < 512) {
+                throw new IOException("Archivo .dst incompleto o inválido.");
+            }
+
+            Map<String, String> meta = parsearCabecera(headerBytes);
+            resumen.nombre = meta.getOrDefault("LA", "Sin nombre");
+            resumen.registrosCabecera = Integer.parseInt(meta.getOrDefault("ST", "0"));
+
+            // 2. Leer el cuerpo binario (bloques de 3 bytes)
+            byte[] chunk = new byte[3];
+            int x = 0, y = 0;
+            int minX = 0, maxX = 0, minY = 0, maxY = 0;
+
+            while (fis.read(chunk) == 3) {
+                int b0 = chunk[0] & 0xFF;
+                int b1 = chunk[1] & 0xFF;
+                int b2 = chunk[2] & 0xFF;
+
+                // Fin de archivo (EOF)
+                if (b0 == 0x00 && b1 == 0x00 && b2 == 0xF3) {
+                    break;
+                }
+
+                // Decodificar desplazamiento relativo (en unidades de 0.1 mm)
+                int dx = decodificarDx(b0, b1, b2);
+                int dy = decodificarDy(b0, b1, b2);
+
+                x += dx;
+                y += dy;
+
+                // Actualizar límites reales del diseño
+                if (x < minX) minX = x;
+                if (x > maxX) maxX = x;
+                if (y < minY) minY = y;
+                if (y > maxY) maxY = y;
+
+                // Identificar tipo de instrucción mediante los bits de control de b2
+                boolean esSalto = (b2 & 0x80) != 0;
+                boolean esCambioColor = (b2 & 0x40) != 0;
+
+                if (esCambioColor && esSalto) {
+                    resumen.cambiosColor++;
+                } else if (esSalto) {
+                    resumen.saltos++;
+                } else {
+                    resumen.puntadasReales++;
+                }
+            }
+
+            // Convertir de décimas de milímetro a milímetros
+            resumen.anchoMm = (maxX - minX) / 10.0;
+            resumen.altoMm = (maxY - minY) / 10.0;
+        }
+
+        return resumen;
+    }
+
+    private static Map<String, String> parsearCabecera(byte[] headerBytes) {
+        String text = new String(headerBytes, StandardCharsets.US_ASCII);
+        Map<String, String> map = new HashMap<>();
+        for (String linea : text.split("[\\r\\n]+")) {
+            int sep = linea.indexOf(':');
+            if (sep > 0) {
+                map.put(linea.substring(0, sep).trim(), linea.substring(sep + 1).trim());
+            }
+        }
+        return map;
+    }
+
+    // Decodificación estándar de bits Tajima para el eje X
+    private static int decodificarDx(int b0, int b1, int b2) {
+        int dx = 0;
+        if ((b0 & 0x01) != 0) dx += 1;
+        if ((b0 & 0x02) != 0) dx -= 1;
+        if ((b0 & 0x04) != 0) dx += 9;
+        if ((b0 & 0x08) != 0) dx -= 9;
+        if ((b1 & 0x01) != 0) dx += 3;
+        if ((b1 & 0x02) != 0) dx -= 3;
+        if ((b1 & 0x04) != 0) dx += 27;
+        if ((b1 & 0x08) != 0) dx -= 27;
+        if ((b2 & 0x04) != 0) dx += 81;
+        if ((b2 & 0x08) != 0) dx -= 81;
+        return dx;
+    }
+
+    // Decodificación estándar de bits Tajima para el eje Y
+    private static int decodificarDy(int b0, int b1, int b2) {
+        int dy = 0;
+        if ((b0 & 0x80) != 0) dy += 1;
+        if ((b0 & 0x40) != 0) dy -= 1;
+        if ((b0 & 0x20) != 0) dy += 9;
+        if ((b0 & 0x10) != 0) dy -= 9;
+        if ((b1 & 0x80) != 0) dy += 3;
+        if ((b1 & 0x40) != 0) dy -= 3;
+        if ((b1 & 0x20) != 0) dy += 27;
+        if ((b1 & 0x10) != 0) dy -= 27;
+        if ((b2 & 0x20) != 0) dy += 81;
+        if ((b2 & 0x10) != 0) dy -= 81;
+        return dy;
+    }
+/*
+    public static void main(String[] args) {
+        try {
+            DstResumen datos = analizarArchivo("diseno.dst");
+            System.out.println("Diseño: " + datos.nombre);
+            System.out.println("Puntadas reales: " + datos.puntadasReales);
+            System.out.println("Saltos (Jumps): " + datos.saltos);
+            System.out.println("Total registros (ST): " + datos.registrosCabecera);
+            System.out.println("Cambios de color: " + datos.cambiosColor);
+            System.out.printf("Dimensiones reales: %.1f mm x %.1f mm%n", datos.anchoMm, datos.altoMm);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }*/
+}

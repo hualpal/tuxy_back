@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<qualifiedTypeNameHistroy>
+    <fullyQualifiedTypeName name="java.nio.file.Path"/>
+    <fullyQualifiedTypeName name="java.nio.file.Files"/>
+    <fullyQualifiedTypeName name="es.tuxy.web.dst.DstDataExtractor"/>
+    <fullyQualifiedTypeName name="es.tuxy.web.dst.DstDataExtractor.DstReport"/>
+</qualifiedTypeNameHistroy>

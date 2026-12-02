@@ -1,0 +1,20 @@
+package es.tuxy.web.service;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import org.embroideryio.embroideryio.EmbPattern;
+import org.embroideryio.embroideryio.EmbroideryIO;
+import org.springframework.stereotype.Service;
+
+import lombok.extern.java.Log;
+
+@Service
+@Log
+public class WilcomService {
+	public void testing() throws IOException {
+		EmbPattern patron = EmbroideryIO.read("diseno_convertido.dst");
+        System.out.println("Nombres: " + patron.getMetadata("name"));
+	}
+}

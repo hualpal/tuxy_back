@@ -1,0 +1,10 @@
+package es.tuxy.web.service;
+
+import org.springframework.stereotype.Service;
+
+@Service
+public class WilcomService {
+	public void testing() {
+		
+	}
+}

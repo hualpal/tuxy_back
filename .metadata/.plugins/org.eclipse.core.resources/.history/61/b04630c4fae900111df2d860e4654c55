@@ -1,0 +1,5 @@
+package es.tuxy.web.service;
+
+public class WilcomService {
+
+}

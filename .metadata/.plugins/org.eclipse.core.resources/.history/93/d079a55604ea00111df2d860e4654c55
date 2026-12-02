@@ -1,0 +1,13 @@
+package es.tuxy.web.service;
+
+import org.springframework.stereotype.Service;
+
+import lombok.extern.java.Log;
+
+@Service
+@Log
+public class WilcomService {
+	public void testing() {
+		log.info("entrando al service");
+	}
+}
