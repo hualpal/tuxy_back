@@ -23,6 +23,13 @@ public class Wilcom {
 		wilcomService.testing();
 		
 	}
+	
+	
+	@GetMapping("/hola")
+	public void saludo() throws IOException{	
+		System.out.println("hola");
+		
+	}
 }
 
 
